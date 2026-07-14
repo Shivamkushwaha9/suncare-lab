@@ -50,44 +50,36 @@ export default function CounterSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="section counter-section" style={{
-      background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)',
-      color: '#fff',
-      textAlign: 'center'
-    }}>
-      <div className="container" style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '40px'
-      }}>
+    <section ref={sectionRef} className="py-12 md:py-16 bg-gradient-to-r from-primary to-primary-dark text-white text-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 gap-10 md:gap-16">
         {/* Counter 1 */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '3rem' }}>🔬</span>
-          <span style={{ fontSize: '2.5rem', fontWeight: 800 }}>{counts.tests}+</span>
-          <strong style={{ fontSize: '1rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.9 }}>
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-5xl">🔬</span>
+          <span className="font-heading font-extrabold text-3xl md:text-4xl">{counts.tests}+</span>
+          <strong className="text-xs md:text-sm uppercase tracking-wider text-white/90">
             Comprehensive Tests
           </strong>
-          <p style={{ fontSize: '0.85rem', opacity: 0.7 }}>From CBC to Advanced profiles</p>
+          <p className="text-xs text-white/70">From CBC to Advanced profiles</p>
         </div>
 
         {/* Counter 2 */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '3rem' }}>👥</span>
-          <span style={{ fontSize: '2.5rem', fontWeight: 800 }}>{counts.patients}+</span>
-          <strong style={{ fontSize: '1rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.9 }}>
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-5xl">👥</span>
+          <span className="font-heading font-extrabold text-3xl md:text-4xl">{counts.patients}+</span>
+          <strong className="text-xs md:text-sm uppercase tracking-wider text-white/90">
             Happy Patients
           </strong>
-          <p style={{ fontSize: '0.85rem', opacity: 0.7 }}>Accurate testing, trusted reports</p>
+          <p className="text-xs text-white/70">Accurate testing, trusted reports</p>
         </div>
 
         {/* Counter 3 */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '3rem' }}>👵</span>
-          <span style={{ fontSize: '2.5rem', fontWeight: 800 }}>{counts.discount}%</span>
-          <strong style={{ fontSize: '1rem', textTransform: 'uppercase', letterSpacing: '1px', opacity: 0.9 }}>
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-5xl">👴</span>
+          <span className="font-heading font-extrabold text-3xl md:text-4xl">{counts.discount}%</span>
+          <strong className="text-xs md:text-sm uppercase tracking-wider text-white/90">
             Senior Citizen Off
           </strong>
-          <p style={{ fontSize: '0.85rem', opacity: 0.7 }}>Discount on all tests & packages</p>
+          <p className="text-xs text-white/70">Discount on all tests & packages</p>
         </div>
       </div>
     </section>

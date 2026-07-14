@@ -82,6 +82,8 @@ export async function POST(request) {
       patientName,
       phone,
       isSeniorCitizen,
+      isHomeCollection,
+      address,
       tests,
       packages,
       subtotal,
@@ -128,6 +130,8 @@ export async function POST(request) {
       patientName: patientName.trim(),
       phone,
       isSeniorCitizen: isSeniorCitizen || false,
+      isHomeCollection: isHomeCollection !== undefined ? isHomeCollection : true,
+      address: address ? address.trim() : '',
       tests: tests || [],
       packages: packages || [],
       subtotal: subtotal || 0,
@@ -167,6 +171,63 @@ export async function POST(request) {
 
     return NextResponse.json(
       { success: false, message: 'Failed to create booking. Please try again.' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PUT /api/bookings
+ * Update booking status (admin-only).
+ * Accepts: { bookingRef, status, adminPhone }
+ */
+export async function PUT(request) {
+  try {
+    const body = await request.json();
+    const { bookingRef, status, adminPhone } = body;
+
+    // Validate admin credentials
+    if (!adminPhone || adminPhone !== ADMIN_PHONE) {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized. Admin credentials required.' },
+        { status: 403 }
+      );
+    }
+
+    if (!bookingRef || !status) {
+      return NextResponse.json(
+        { success: false, message: 'bookingRef and status are required.' },
+        { status: 400 }
+      );
+    }
+
+    await connectToDatabase();
+
+    const booking = await Booking.findOneAndUpdate(
+      { bookingRef },
+      { status },
+      { new: true }
+    );
+
+    if (!booking) {
+      return NextResponse.json(
+        { success: false, message: 'Booking not found.' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        message: `Booking status updated to ${status}!`,
+        booking,
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('[bookings PUT] Error:', error);
+    return NextResponse.json(
+      { success: false, message: 'Failed to update booking status.' },
       { status: 500 }
     );
   }

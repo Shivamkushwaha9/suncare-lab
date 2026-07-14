@@ -26,17 +26,20 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="toast-container">
+      {/* Toast floating container in top-right */}
+      <div className="fixed top-5 right-5 z-[9999] flex flex-col gap-3 max-w-xs md:max-w-sm w-full">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`toast toast-${toast.type} show`}
             onClick={() => removeToast(toast.id)}
+            className={`flex items-center gap-3 p-4 rounded-lg shadow-xl text-white font-semibold text-xs md:text-sm cursor-pointer select-none transition-all duration-300 transform translate-x-0 animate-slide-in-right ${
+              toast.type === 'success' ? 'bg-success' : toast.type === 'error' ? 'bg-danger' : 'bg-primary'
+            }`}
           >
-            <span className="toast-icon">
+            <span className="text-base font-bold shrink-0">
               {toast.type === 'success' ? '✓' : toast.type === 'error' ? '✕' : 'ℹ'}
             </span>
-            <span className="toast-message">{toast.message}</span>
+            <span className="flex-1">{toast.message}</span>
           </div>
         ))}
       </div>

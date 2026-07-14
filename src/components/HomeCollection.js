@@ -4,83 +4,64 @@ import Image from 'next/image';
 
 export default function HomeCollection() {
   return (
-    <section className="section" style={{ background: '#fff', overflow: 'hidden' }}>
-      <div className="container" style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 1fr',
-        gap: '48px',
-        alignItems: 'center'
-      }}>
-        {/* Image side */}
-        <div style={{
-          position: 'relative',
-          height: '350px',
-          width: '100%',
-          borderRadius: '16px',
-          overflow: 'hidden'
-        }}>
-          <Image
-            src="/home-collection.png"
-            alt="Free Home Blood Sample Collection Suncare Laboratory"
-            fill
-            style={{ objectFit: 'contain' }}
-            sizes="(max-width: 768px) 100vw, 50vw"
-          />
-        </div>
-
-        {/* Text side */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <span className="badge badge-primary" style={{ alignSelf: 'flex-start' }}>Free Service</span>
-          <h2 className="heading-font" style={{ fontSize: '2.25rem', color: 'var(--text)', lineHeight: 1.2 }}>
-            Free Home Sample Collection Available
-          </h2>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>
-            Avoid long queues and save time! Our trained, certified, and friendly healthcare professionals will visit your home or office in Thane West to collect samples in a sterile, safe, and hygienic manner.
-          </p>
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '12px',
-            margin: '8px 0 16px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
-              <span style={{ color: 'var(--success)' }}>✓</span>
-              <span>100% Sterile & Safe Sample Collection kits</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
-              <span style={{ color: 'var(--success)' }}>✓</span>
-              <span>Trained Phlebotomists for painless blood extraction</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
-              <span style={{ color: 'var(--success)' }}>✓</span>
-              <span>Cold chain storage maintenance for sample integrity</span>
-            </div>
+    <section className="py-12 md:py-16 bg-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-10 md:gap-16">
+          {/* Image side (stacks first on mobile) */}
+          <div className="relative h-64 sm:h-80 md:h-[380px] w-full rounded-custom-lg overflow-hidden order-1 md:order-none">
+            <Image
+              src="/home-collection.png"
+              alt="Free Home Blood Sample Collection Suncare Laboratory"
+              fill
+              className="object-contain"
+              sizes="(max-width: 768px) 100vw, 50vw"
+            />
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px' }}>
-            <a href="tel:7021232009" className="btn btn-primary btn-pill">
-              📞 Call to Book: 7021232009
-            </a>
-            <a href="https://wa.me/917021232009?text=I%20want%20to%20book%20a%20home%20collection" target="_blank" rel="noopener noreferrer" className="btn btn-success btn-pill">
-              💬 Book via WhatsApp
-            </a>
+
+          {/* Text side */}
+          <div className="flex flex-col gap-4">
+            <span className="self-start inline-flex items-center justify-center px-3 py-1 text-xs font-extrabold uppercase rounded-full bg-primary-light text-primary tracking-wide">
+              Free Service
+            </span>
+            <h2 className="font-heading font-extrabold text-2xl md:text-3xl text-gray-800 leading-tight">
+              Free Home Sample Collection
+            </h2>
+            <p className="text-gray-500 text-sm md:text-base leading-relaxed">
+              Avoid long queues and save time! Our trained, certified, and friendly healthcare professionals will visit your home or office in Thane West to collect samples in a sterile, safe, and hygienic manner.
+            </p>
+            <div className="flex flex-col gap-3 my-2 text-xs md:text-sm text-gray-700">
+              <div className="flex items-center gap-2">
+                <span className="text-success font-bold text-base">✓</span>
+                <span>100% Sterile & Safe Sample Collection kits</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-success font-bold text-base">✓</span>
+                <span>Trained Phlebotomists for painless blood extraction</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-success font-bold text-base">✓</span>
+                <span>Cold chain storage maintenance for sample integrity</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4 mt-2">
+              <a 
+                href="tel:7021232009" 
+                className="inline-flex items-center justify-center px-6 py-3 font-semibold text-white bg-primary hover:bg-primary-dark hover:shadow-lg rounded-full transition-all text-xs md:text-sm shadow-sm"
+              >
+                📞 Call to Book: 7021232009
+              </a>
+              <a 
+                href="https://wa.me/917021232009?text=I%20want%20to%20book%20a%20home%20collection" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                className="inline-flex items-center justify-center px-6 py-3 font-semibold text-white bg-success hover:bg-[#007f3d] hover:shadow-lg rounded-full transition-all text-xs md:text-sm shadow-sm"
+              >
+                💬 WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </div>
-
-      <style jsx global>{`
-        @media (max-width: 768px) {
-          .section {
-            padding: 40px 0 !important;
-          }
-          .container {
-            grid-template-columns: 1fr !important;
-            gap: 24px !important;
-          }
-          div[style*="height: 350px"] {
-            height: 250px !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

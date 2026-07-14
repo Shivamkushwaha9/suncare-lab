@@ -71,49 +71,46 @@ export default function Header() {
 
   return (
     <>
-      <header className={`header ${isScrolled ? 'header-scrolled' : ''}`}>
-        {/* Top bar */}
-        <div className="header-top">
-          <div className="header-top-content">
-            <div className="header-top-item">
-              <span>📞 Call Us: </span>
-              <a href="tel:7021232009">+91 7021232009</a> / <a href="tel:9167965019">+91 9167965019</a>
-            </div>
-            <div className="header-top-item">
+      <header className={`sticky top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 transition-all duration-200 ${isScrolled ? 'shadow-md' : ''}`}>
+        {/* Top bar info strip (Desktop Only) */}
+        <div className="bg-primary-dark text-white text-xs py-2 hidden md:block">
+          <div className="flex justify-between items-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex gap-4">
+              <span>📞 <a href="tel:7021232009" className="hover:underline hover:text-accent-light">+91 7021232009</a> / <a href="tel:9167965019" className="hover:underline hover:text-accent-light">+91 9167965019</a></span>
               <span>📍 Thane West, Mumbai</span>
             </div>
-            <div className="header-top-item">
-              <span>✉️ akshaty801@gmail.com</span>
+            <div>
+              <span>✉️ <a href="mailto:akshaty801@gmail.com" className="hover:underline hover:text-accent-light">akshaty801@gmail.com</a></span>
             </div>
           </div>
         </div>
 
-        {/* Main navigation */}
-        <div className="header-main">
-          <Link href="/" className="header-logo" onClick={() => setIsMenuOpen(false)}>
+        {/* Main Header Bar */}
+        <div className="flex justify-between items-center px-4 sm:px-6 lg:px-8 h-18 max-w-7xl mx-auto py-3">
+          <Link href="/" className="flex items-center gap-2.5" onClick={() => setIsMenuOpen(false)}>
             <Image
               src="/logo.jpg"
               alt="Suncare Laboratory Logo"
-              width={48}
-              height={48}
-              className="header-logo-img"
+              width={44}
+              height={44}
+              className="border border-primary-light rounded-full object-cover shrink-0"
               priority
             />
-            <div className="header-logo-text">
-              <h1 className="heading-font">SUNCARE</h1>
-              <p>LABORATORY</p>
+            <div className="flex flex-col">
+              <h1 className="font-heading font-extrabold text-primary text-lg leading-none tracking-wide">SUNCARE</h1>
+              <p className="font-bold text-[9px] text-gray-500 tracking-[1.5px] mt-0.5 leading-none">LABORATORY</p>
             </div>
           </Link>
 
-          {/* Nav Links */}
-          <nav className={`header-nav ${isMenuOpen ? 'open' : ''}`}>
+          {/* Navigation Links overlay (Mobile and Desktop responsive) */}
+          <nav className={`fixed md:static top-[60px] md:top-auto left-0 right-0 bottom-0 bg-white/98 md:bg-transparent backdrop-blur-md md:backdrop-blur-none flex-col md:flex-row items-center justify-center md:justify-start gap-5 md:gap-2 z-40 p-10 md:p-0 transition-all duration-300 md:flex ${isMenuOpen ? 'flex' : 'hidden'}`}>
             {navLinks.map((link) => {
               const isActive = pathname === link.path;
               return (
                 <Link
                   key={link.path}
                   href={link.path}
-                  className={`header-nav-link ${isActive ? 'active' : ''}`}
+                  className={`font-semibold text-gray-800 text-base md:text-sm px-6 py-2.5 md:px-3 md:py-1.5 rounded-md text-center hover:text-primary hover:bg-primary-light transition-all ${isActive ? 'text-primary bg-primary-light font-bold' : 'md:font-medium'}`}
                   onClick={() => setIsMenuOpen(false)}
                 >
                   {link.name}
@@ -122,41 +119,38 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Action Buttons: Cart & Profile only */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          {/* Action Buttons: Cart, Profile & Hamburger */}
+          <div className="flex items-center gap-3">
             {/* Cart Button */}
-            <button onClick={openCart} className="header-cart-btn" aria-label="Open Cart">
-              <span>🛒</span>
-              <span className="desk-only">Cart</span>
-              {itemCount > 0 && <span className="header-cart-count">{itemCount}</span>}
+            <button onClick={openCart} className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-gray-200 bg-gray-50 hover:border-primary hover:bg-primary-light cursor-pointer transition-all" aria-label="Open Cart">
+              <span className="text-lg">🛒</span>
+              <span className="text-xs font-semibold text-gray-700">Cart</span>
+              {itemCount > 0 && (
+                <span className="bg-danger text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                  {itemCount}
+                </span>
+              )}
             </button>
 
-            {/* Profile Button (Dynamic based on login status) */}
+            {/* Profile/Admin Button */}
             <button
               onClick={handleProfileClick}
-              className="btn btn-outline btn-sm"
-              style={{
-                borderRadius: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                borderColor: isLoggedIn ? 'var(--primary)' : 'var(--border)'
-              }}
+              className={`inline-flex items-center justify-center gap-1.5 px-4 py-1.5 border text-xs font-semibold rounded-full hover:bg-primary hover:text-white transition-all ${isLoggedIn ? 'border-primary text-primary bg-primary-light/50' : 'border-gray-200 text-gray-700'}`}
               aria-label="Profile"
             >
               <span>👤</span>
               <span>{isLoggedIn ? (isAdminUser ? 'Admin' : 'Profile') : 'Profile'}</span>
             </button>
 
-            {/* Mobile hamburger menu toggle */}
+            {/* Hamburger Icon */}
             <button
-              className="header-mobile-toggle"
+              className="flex flex-col justify-between w-5 h-3.5 bg-none border-none cursor-pointer p-0 z-50 md:hidden"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle menu"
             >
-              <span style={{ transform: isMenuOpen ? 'rotate(45deg) translate(5px, 5px)' : 'none' }}></span>
-              <span style={{ opacity: isMenuOpen ? 0 : 1 }}></span>
-              <span style={{ transform: isMenuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none' }}></span>
+              <span className={`block w-full h-0.5 bg-gray-800 rounded-sm transition-all duration-300 ${isMenuOpen ? 'rotate-45 translate-y-1.5' : ''}`}></span>
+              <span className={`block w-full h-0.5 bg-gray-800 rounded-sm transition-all duration-300 ${isMenuOpen ? 'opacity-0' : 'opacity-100'}`}></span>
+              <span className={`block w-full h-0.5 bg-gray-800 rounded-sm transition-all duration-300 ${isMenuOpen ? '-rotate-45 -translate-y-1.5' : ''}`}></span>
             </button>
           </div>
         </div>

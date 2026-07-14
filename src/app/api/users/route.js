@@ -45,7 +45,7 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { phone, name, dob } = body;
+    const { phone, name, dob, address } = body;
 
     if (!phone) {
       return NextResponse.json(
@@ -62,12 +62,14 @@ export async function POST(request) {
     if (user) {
       if (name) user.name = name;
       if (dob !== undefined) user.dob = dob;
+      if (address !== undefined) user.address = address;
       await user.save();
     } else {
       user = new User({
         name: name || 'Valued Patient',
         phone,
         dob: dob || '',
+        address: address || '',
       });
       await user.save();
     }

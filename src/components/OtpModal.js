@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/components/Toast';
 
-export default function OtpModal({ isOpen, onClose, isCheckout = false, initialStep = 1, initialBookingResult = null }) {
+export default function OtpModal({ isOpen, onClose, isCheckout = false, initialStep = 1, initialBookingResult = null, address = '', isHomeCollection = true }) {
   const router = useRouter();
   const { cartItems, subtotal, clearCart, closeCart } = useCart();
   const { showToast } = useToast();
 
-  const [step, setStep] = useState(initialStep); // 1: Info/Send OTP, 2: Enter OTP, 3: Success Booking
+  const [step, setStep] = useState(initialStep); // 1: Name + Phone, 2: OTP, 3: Success Screen
   const [patientName, setPatientName] = useState('');
   const [phone, setPhone] = useState('');
   const [isSeniorCitizen, setIsSeniorCitizen] = useState(false);
@@ -19,41 +19,44 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
   const [error, setError] = useState('');
   const [bookingResult, setBookingResult] = useState(initialBookingResult);
 
-  // Reset states when modal opens/closes
+  // Sync state if props change (e.g. direct booking skips straight to step 3)
+  useEffect(() => {
+    setStep(initialStep);
+    if (initialBookingResult) {
+      setBookingResult(initialBookingResult);
+    }
+  }, [initialStep, initialBookingResult, isOpen]);
+
+  // Load existing user name if present
   useEffect(() => {
     if (isOpen) {
-      setStep(initialStep);
-      setOtp('');
+      const storedName = localStorage.getItem('userName') || '';
+      const storedPhone = localStorage.getItem('userPhone') || '';
+      setPatientName(storedName);
+      setPhone(storedPhone);
       setError('');
-      setBookingResult(initialBookingResult);
-      
-      // Auto fill profile details if already logged in
-      const storedPhone = localStorage.getItem('userPhone');
-      const storedName = localStorage.getItem('userName');
-      if (storedPhone) {
-        setPhone(storedPhone);
-      }
-      if (storedName) {
-        setPatientName(storedName);
-      }
+      setOtp('');
+      setLoading(false);
     }
-  }, [isOpen, initialStep, initialBookingResult]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
+  const handleClose = () => {
+    onClose();
+  };
+
+  // Step 1: Send OTP
   const handleSendOtp = async (e) => {
     e.preventDefault();
-    if (isCheckout && !patientName.trim()) {
-      setError('Please enter patient name.');
-      return;
-    }
-    if (phone.length !== 10 || !/^\d+$/.test(phone)) {
+    setError('');
+
+    if (phone.length !== 10) {
       setError('Please enter a valid 10-digit mobile number.');
       return;
     }
 
     setLoading(true);
-    setError('');
 
     try {
       const res = await fetch('/api/auth/send-otp', {
@@ -64,27 +67,23 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
       const data = await res.json();
 
       if (res.ok && data.success) {
-        showToast('OTP sent successfully (Simulated: Use code 1234)', 'info');
+        showToast('OTP code sent successfully (Simulated: 1234)', 'success');
         setStep(2);
       } else {
-        setError(data.message || 'Failed to send OTP. Please try again.');
+        setError(data.message || 'Failed to send OTP.');
       }
     } catch (err) {
-      setError('Connection error. Please check your network.');
+      setError('Connection error. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  // Step 2: Verify OTP
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (otp.length !== 4 || !/^\d+$/.test(otp)) {
-      setError('Please enter a valid 4-digit OTP.');
-      return;
-    }
-
-    setLoading(true);
     setError('');
+    setLoading(true);
 
     try {
       const authRes = await fetch('/api/auth/verify-otp', {
@@ -132,6 +131,8 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
         const bookingPayload = {
           patientName: patientName || authData.name,
           phone,
+          address: isHomeCollection ? (address || authData.address || '') : '',
+          isHomeCollection,
           isSeniorCitizen,
           tests,
           packages,
@@ -149,6 +150,7 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
         const bookingData = await bookingRes.json();
 
         if (bookingRes.ok && bookingData.success) {
+          showToast('Booking created successfully!', 'success');
           setBookingResult(bookingData.booking);
           clearCart();
           setStep(3);
@@ -161,82 +163,54 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
         handleClose();
       }
     } catch (err) {
-      setError('Connection error. Please try again.');
+      setError('Connection error during verification.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleClose = () => {
-    setStep(1);
-    setPatientName('');
-    setPhone('');
-    setIsSeniorCitizen(false);
-    setOtp('');
-    setError('');
-    setBookingResult(null);
-    onClose();
-  };
-
   return (
-    <div className="modal-overlay" style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      width: '100vw',
-      height: '100vh',
-      background: 'rgba(0,0,0,0.6)',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      zIndex: 1300,
-      backdropFilter: 'blur(5px)'
-    }}>
-      <div className="modal-content" style={{
-        background: '#fff',
-        padding: '32px',
-        borderRadius: '16px',
-        width: '100%',
-        maxWidth: '480px',
-        boxShadow: 'var(--shadow-xl)',
-        position: 'relative',
-        animation: 'fadeInUp 0.3s ease'
-      }}>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-[2500] p-4 transition-all duration-300">
+      {/* Modal Content Wrapper */}
+      <div className="bg-white p-6 md:p-8 rounded-custom-lg w-full max-w-[480px] shadow-2xl relative max-h-[calc(100vh-32px)] overflow-y-auto animate-scale-in">
         {/* Close Button */}
-        <button onClick={handleClose} style={{
-          position: 'absolute',
-          top: '20px',
-          right: '20px',
-          fontSize: '1.25rem',
-          cursor: 'pointer',
-          color: 'var(--text-muted)'
-        }} aria-label="Close modal">✕</button>
+        <button 
+          onClick={handleClose} 
+          className="absolute top-4 right-4 text-xl text-gray-400 hover:text-gray-600 cursor-pointer select-none border-none bg-transparent"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
 
         {/* Step 1: Info & Send OTP */}
         {step === 1 && (
           <form onSubmit={handleSendOtp}>
-            <h2 className="heading-font" style={{ color: 'var(--primary)', marginBottom: '8px' }}>
-              {isCheckout ? 'Booking Patient Details' : 'Login / Register'}
+            <h2 className="font-heading font-extrabold text-primary text-xl md:text-2xl mb-2 text-left">
+              {isCheckout ? 'Patient Details' : 'Login / Register'}
             </h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px' }}>
+            <p className="text-xs text-gray-500 mb-6 leading-relaxed text-left">
               {isCheckout 
                 ? 'Enter patient details and verify mobile to schedule home collection.'
                 : 'Enter your mobile number to log in or register instantly.'}
             </p>
 
-            {error && <div className="badge badge-danger" style={{ display: 'block', width: '100%', padding: '10px', marginBottom: '16px', borderRadius: '6px', textAlign: 'left', textTransform: 'none' }}>⚠️ {error}</div>}
+            {error && (
+              <div className="inline-flex items-center justify-center px-3.5 py-2.5 rounded bg-danger-light text-danger text-xs font-semibold w-full mb-4 text-left leading-normal">
+                ⚠️ {error}
+              </div>
+            )}
 
-            {/* Name is required for checkout, or optional for simple login */}
+            {/* Name input */}
             {(!localStorage.getItem('userName') || isCheckout) && (
-              <div className="form-group">
-                <label className="form-label" htmlFor="patientName">
+              <div className="flex flex-col gap-1 mb-4">
+                <label className="text-xs font-semibold text-gray-700 text-left" htmlFor="patientName">
                   {isCheckout ? 'Patient Full Name' : 'Full Name (For Registration)'}
                 </label>
                 <input
                   id="patientName"
                   type="text"
                   placeholder="Enter full name"
-                  className="form-input"
+                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary/20 bg-white"
                   value={patientName}
                   onChange={(e) => setPatientName(e.target.value)}
                   required={isCheckout}
@@ -244,15 +218,18 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
               </div>
             )}
 
-            <div className="form-group">
-              <label className="form-label" htmlFor="phone">Mobile Number</label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <span className="form-input" style={{ width: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--border-light)', border: '2px solid var(--border)', padding: 0 }}>+91</span>
+            {/* Phone input */}
+            <div className="flex flex-col gap-1 mb-4">
+              <label className="text-xs font-semibold text-gray-700 text-left" htmlFor="phone">Mobile Number</label>
+              <div className="flex gap-2">
+                <span className="inline-flex items-center px-3 border border-gray-200 rounded-lg bg-gray-50 text-gray-500 text-sm font-semibold select-none">
+                  +91
+                </span>
                 <input
                   id="phone"
                   type="tel"
                   placeholder="Enter 10-digit number"
-                  className="form-input"
+                  className="flex-1 px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary/20 bg-white"
                   maxLength={10}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
@@ -261,132 +238,117 @@ export default function OtpModal({ isOpen, onClose, isCheckout = false, initialS
               </div>
             </div>
 
+            {/* Senior citizen discount toggle (only during guest checkouts) */}
             {isCheckout && (
-              <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '24px 0' }}>
+              <div className="flex items-center gap-2.5 mb-6 bg-primary-light border border-primary/10 p-3 rounded-lg">
                 <input
-                  id="senior"
+                  id="modal-senior"
                   type="checkbox"
                   checked={isSeniorCitizen}
                   onChange={(e) => setIsSeniorCitizen(e.target.checked)}
-                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                  className="w-4 h-4 cursor-pointer accent-primary"
                 />
-                <label htmlFor="senior" style={{ fontSize: '0.9rem', color: 'var(--text)', cursor: 'pointer' }}>
-                  👴 Patient is a <strong>Senior Citizen (60+)</strong> (15% Discount applies)
+                <label 
+                  htmlFor="modal-senior" 
+                  className="text-xs font-bold text-primary-dark cursor-pointer select-none text-left"
+                >
+                  👴 Patient is a Senior Citizen (15% Off)
                 </label>
               </div>
             )}
 
             <button
               type="submit"
-              className="btn btn-primary"
-              style={{ width: '100%', padding: '14px', borderRadius: '30px' }}
+              className="w-full py-3 text-center text-sm font-bold text-white rounded-full bg-primary hover:bg-primary-dark shadow-md cursor-pointer transition-all border-none"
               disabled={loading}
             >
-              {loading ? 'Sending OTP...' : 'Send OTP Verification'}
+              {loading ? 'Sending OTP...' : 'Send OTP Code'}
             </button>
           </form>
         )}
 
-        {/* Step 2: Enter OTP */}
+        {/* Step 2: OTP Entry Verification */}
         {step === 2 && (
           <form onSubmit={handleVerifyOtp}>
-            <h2 className="heading-font" style={{ color: 'var(--primary)', marginBottom: '8px' }}>Verify Number</h2>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '24px' }}>
-              We sent a 4-digit code to <strong>+91 {phone}</strong>.
+            <h2 className="font-heading font-extrabold text-primary text-xl md:text-2xl mb-2 text-left">Verify OTP Code</h2>
+            <p className="text-xs text-gray-500 mb-6 leading-relaxed text-left">
+              An OTP code was sent to <strong className="text-gray-700">+91 {phone}</strong>. Enter code <code className="bg-gray-100 px-1 py-0.5 text-primary rounded font-mono">1234</code> to verify.
             </p>
 
-            {error && <div className="badge badge-danger" style={{ display: 'block', width: '100%', padding: '10px', marginBottom: '16px', borderRadius: '6px', textAlign: 'left', textTransform: 'none' }}>⚠️ {error}</div>}
+            {error && (
+              <div className="inline-flex items-center justify-center px-3.5 py-2.5 rounded bg-danger-light text-danger text-xs font-semibold w-full mb-4 text-left leading-normal">
+                ⚠️ {error}
+              </div>
+            )}
 
-            <div className="form-group" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <label className="form-label" style={{ alignSelf: 'flex-start' }} htmlFor="otp">Enter 4-Digit OTP</label>
+            <div className="flex flex-col gap-1 mb-6">
+              <label className="text-xs font-semibold text-gray-700 text-left" htmlFor="otpCode">One-Time Password</label>
               <input
-                id="otp"
+                id="otpCode"
                 type="text"
+                placeholder="Enter 4-digit code (1234)"
+                className="w-full px-3.5 py-2.5 border border-gray-200 rounded-lg text-sm text-center tracking-widest font-mono focus:border-primary focus:ring-1 focus:ring-primary/20 bg-white"
                 maxLength={4}
-                placeholder="••••"
-                className="form-input"
-                style={{
-                  fontSize: '2rem',
-                  letterSpacing: '12px',
-                  textAlign: 'center',
-                  fontWeight: 'bold',
-                  maxWidth: '200px',
-                  margin: '12px 0'
-                }}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
                 required
               />
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Simulated environment: Enter <strong>1234</strong></span>
             </div>
 
-            <button
-              type="submit"
-              className="btn btn-success"
-              style={{ width: '100%', padding: '14px', borderRadius: '30px', marginTop: '16px' }}
-              disabled={loading}
-            >
-              {loading ? 'Verifying...' : 'Verify & Log In'}
-            </button>
-
-            <button
-              type="button"
-              className="btn"
-              style={{ width: '100%', marginTop: '12px', color: 'var(--text-muted)', fontSize: '0.85rem' }}
-              onClick={() => setStep(1)}
-              disabled={loading}
-            >
-              ← Edit Details
-            </button>
+            <div className="flex flex-col gap-3">
+              <button
+                type="submit"
+                className="w-full py-3 text-center text-sm font-bold text-white rounded-full bg-primary hover:bg-primary-dark shadow-md cursor-pointer transition-all border-none"
+                disabled={loading}
+              >
+                {loading ? 'Verifying...' : 'Verify & Continue'}
+              </button>
+              <button
+                type="button"
+                className="w-full py-3 text-center text-xs font-semibold text-primary hover:underline bg-transparent border-none"
+                onClick={() => setStep(1)}
+              >
+                Back to Edit Number
+              </button>
+            </div>
           </form>
         )}
 
-        {/* Step 3: Success Booking Screen */}
+        {/* Step 3: Success Screen (Checkout completion) */}
         {step === 3 && bookingResult && (
-          <div style={{ textAlign: 'center' }}>
-            <span style={{ fontSize: '4rem', color: 'var(--success)', display: 'block', marginBottom: '12px', animation: 'float 2s infinite ease-in-out' }}>🎉</span>
-            <h2 className="heading-font" style={{ color: 'var(--success)', marginBottom: '8px' }}>Booking Confirmed!</h2>
-            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '24px' }}>
-              Thank you, {bookingResult.patientName}. Your booking has been successfully scheduled.
-            </p>
+          <div className="text-center">
+            <span className="text-5xl block mb-4 animate-bounce">🎉</span>
+            <h2 className="font-heading font-extrabold text-success text-xl md:text-2xl mb-1">Booking Confirmed!</h2>
+            <p className="text-xs text-gray-500 mb-6">Your home sample collection order is confirmed.</p>
 
-            <div style={{
-              background: 'var(--primary-light)',
-              padding: '20px',
-              borderRadius: '12px',
-              textAlign: 'left',
-              marginBottom: '24px',
-              fontSize: '0.9rem'
-            }}>
-              <div style={{ marginBottom: '8px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Booking Reference:</span>
-                <strong style={{ float: 'right', color: 'var(--primary-dark)' }}>{bookingResult.bookingRef}</strong>
+            <div className="bg-gray-50 rounded-lg border border-gray-200/80 p-4 mb-6 text-left text-xs text-gray-600 flex flex-col gap-2">
+              <div>
+                <span className="text-gray-400">Reference:</span> 
+                <strong className="float-right font-mono text-gray-800 text-sm">{bookingResult.bookingRef}</strong>
               </div>
-              <div style={{ marginBottom: '8px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Mobile Number:</span>
-                <strong style={{ float: 'right' }}>+91 {bookingResult.phone}</strong>
+              <div>
+                <span className="text-gray-400">Patient:</span> 
+                <strong className="float-right text-gray-800">{bookingResult.patientName}</strong>
               </div>
-              <div style={{ borderTop: '1px dashed var(--border)', margin: '12px 0', paddingTop: '12px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Total Amount:</span>
-                <strong style={{ float: 'right', fontSize: '1.2rem', color: 'var(--primary)' }}>₹{bookingResult.total}</strong>
+              <div>
+                <span className="text-gray-400">Phone:</span> 
+                <strong className="float-right text-gray-800">+91 {bookingResult.phone}</strong>
               </div>
-              {bookingResult.isSeniorCitizen && (
-                <div style={{ fontSize: '0.75rem', color: 'var(--success)', fontWeight: 600 }}>
-                  👵 Senior Citizen 15% discount applied (Saved ₹{bookingResult.discount}!)
-                </div>
-              )}
+              <div className="border-t border-gray-200 pt-2 mt-1">
+                <span className="font-bold text-gray-700">Total payable (at collection):</span> 
+                <strong className="float-right font-heading font-bold text-primary text-sm">₹{bookingResult.total}</strong>
+              </div>
             </div>
 
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '24px' }}>
-              Our phlebotomist will contact you shortly to schedule the home sample collection at Thane West.
+            <p className="text-[11px] text-gray-500 leading-normal mb-6">
+              Our certified phlebotomist will contact you on <strong className="text-gray-700">+91 {bookingResult.phone}</strong> to confirm the visit schedule at your address: <em className="text-gray-700 font-medium block mt-1">{bookingResult.address || ' Thane West'}</em>. Reports will be sent via Email/WhatsApp within 24 hours.
             </p>
 
             <button
               onClick={handleClose}
-              className="btn btn-primary"
-              style={{ width: '100%', padding: '14px', borderRadius: '30px' }}
+              className="w-full py-3 text-center text-sm font-bold text-white rounded-full bg-success hover:bg-success/90 shadow-md cursor-pointer transition-all border-none"
             >
-              Done & Return
+              Back to Website
             </button>
           </div>
         )}

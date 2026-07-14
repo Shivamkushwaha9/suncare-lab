@@ -49,9 +49,18 @@ const BookingSchema = new mongoose.Schema({
     required: [true, 'Phone number is required'],
     trim: true,
   },
+  address: {
+    type: String,
+    trim: true,
+    default: '',
+  },
   isSeniorCitizen: {
     type: Boolean,
     default: false,
+  },
+  isHomeCollection: {
+    type: Boolean,
+    default: true,
   },
   tests: {
     type: [TestItemSchema],

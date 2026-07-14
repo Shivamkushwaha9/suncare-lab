@@ -26,69 +26,68 @@ export default function TestCard({ test }) {
   };
 
   return (
-    <div className="card test-card">
-      <div className="test-card-header">
-        <span className="test-card-icon" style={{ fontSize: '2rem' }}>{test.icon || '🔬'}</span>
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span className="badge badge-primary">{test.category}</span>
-            {test.isNew && <span className="badge badge-accent">NEW</span>}
+    <div className="bg-white border border-gray-200 rounded-custom p-4 md:p-5 shadow-sm hover:-translate-y-1 hover:shadow-md hover:border-primary/20 flex flex-col justify-between transition-all duration-300 min-h-[250px]">
+      <div>
+        {/* Card Header (Category, Icon & Title) */}
+        <div className="flex gap-3.5 items-start">
+          <span className="text-3xl shrink-0">{test.icon || '🔬'}</span>
+          <div className="flex-1">
+            <div className="flex flex-wrap gap-1.5 items-center">
+              <span className="inline-flex items-center justify-center px-2 py-0.5 text-[9px] font-extrabold uppercase rounded-full bg-primary-light text-primary tracking-wide">
+                {test.category}
+              </span>
+              {(test.isNewTest || test.isNew) && (
+                <span className="inline-flex items-center justify-center px-2 py-0.5 text-[9px] font-extrabold uppercase rounded-full bg-accent-light text-accent-dark tracking-wide animate-pulse">
+                  NEW
+                </span>
+              )}
+            </div>
+            <h3 className="font-heading font-bold text-gray-800 text-lg leading-tight mt-1.5">{test.name}</h3>
           </div>
-          <h3 style={{ fontSize: '1.2rem', marginTop: '6px', color: 'var(--text)' }}>{test.name}</h3>
         </div>
+
+        {/* Description */}
+        <p className="text-xs text-gray-500 my-3 leading-relaxed min-h-[36px]">
+          {test.description}
+        </p>
+
+        {/* Parameters list (Grid format for mobile) */}
+        {test.parameters && test.parameters.length > 0 && (
+          <div className="my-3.5">
+            <strong className="text-xs text-gray-800 block font-semibold">Includes {test.parameters.length} Parameters:</strong>
+            <ul className="text-xs text-gray-500 mt-1.5 pl-3 list-disc grid grid-cols-2 gap-x-3 gap-y-1">
+              {test.parameters.slice(0, 6).map((param, index) => (
+                <li key={index} className="overflow-hidden text-ellipsis white-space-nowrap pr-1" title={param}>
+                  {param}
+                </li>
+              ))}
+              {test.parameters.length > 6 && (
+                <li className="text-primary font-bold list-none mt-0.5">
+                  + {test.parameters.length - 6} more
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
       </div>
 
-      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '12px 0', minHeight: '40px' }}>
-        {test.description}
-      </p>
-
-      {test.parameters && test.parameters.length > 0 && (
-        <div className="test-parameters">
-          <strong style={{ fontSize: '0.8rem', color: 'var(--text)' }}>Includes {test.parameters.length} Parameters:</strong>
-          <ul style={{
-            fontSize: '0.8rem',
-            color: 'var(--text-muted)',
-            margin: '6px 0 16px',
-            paddingLeft: '12px',
-            listStyleType: 'disc',
-            display: 'grid',
-            gridTemplateColumns: test.parameters.length > 3 ? '1fr 1fr' : '1fr',
-            gap: '4px'
-          }}>
-            {test.parameters.slice(0, 6).map((param, index) => (
-              <li key={index} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{param}</li>
-            ))}
-            {test.parameters.length > 6 && (
-              <li style={{ color: 'var(--primary)', fontWeight: 600 }}>+ {test.parameters.length - 6} more</li>
-            )}
-          </ul>
-        </div>
-      )}
-
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginTop: 'auto',
-        borderTop: '1px solid var(--border-light)',
-        paddingTop: '16px'
-      }}>
-        <div className="test-card-price">
-          <span className="price-market" style={{ textDecoration: 'line-through', color: 'var(--danger)', fontSize: '0.9rem', marginRight: '8px' }}>
+      {/* Bottom price and cart actions wrapper */}
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center mt-4 border-t border-gray-100 pt-3.5 gap-3">
+        <div className="flex items-baseline flex-wrap gap-1">
+          <span className="line-through text-danger text-xs mr-1">
             ₹{test.marketPrice}
           </span>
-          <span className="price-our" style={{ fontWeight: 700, fontSize: '1.3rem', color: 'var(--primary)' }}>
+          <span className="font-heading font-extrabold text-xl text-primary">
             ₹{test.price}
           </span>
-          <span className="badge badge-success" style={{ marginLeft: '8px', fontSize: '0.7rem' }}>
+          <span className="inline-flex items-center justify-center px-2 py-0.5 text-[9px] font-bold rounded-md bg-success-light text-success ml-1.5">
             {discountPercent}% OFF
           </span>
         </div>
 
         <button
           onClick={handleCartClick}
-          className={`btn btn-sm ${inCart ? 'btn-success' : 'btn-primary'}`}
-          style={{ padding: '8px 16px', borderRadius: '20px' }}
+          className={`px-4 py-2 text-xs font-bold text-white rounded-full transition-all text-center ${inCart ? 'bg-success hover:bg-success/90' : 'bg-primary hover:bg-primary-dark shadow-sm'}`}
         >
           {inCart ? 'Added ✓' : 'Add to Cart'}
         </button>
